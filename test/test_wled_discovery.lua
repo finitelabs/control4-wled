@@ -317,6 +317,59 @@ do
 end
 
 --------------------------------------------------------------------------------
+T.section("A record's data is read only inside the record")
+--------------------------------------------------------------------------------
+do
+  local service = "\5_wled\4_tcp\5local\0"
+  local instance = "\1x" .. service
+  --- An answer of the given records, each {name, type, data}.
+  local function answerOf(list)
+    local out = { "\0\0\132\0\0\0\0" .. string.char(#list) .. "\0\0\0\0" }
+    for _, r in ipairs(list) do
+      out[#out + 1] = r[1] .. "\0" .. string.char(r[2]) .. "\0\1\0\0\0\10\0" .. string.char(#r[3]) .. r[3]
+    end
+    return table.concat(out)
+  end
+  local function services(data)
+    return Mdns.services({ { data = data, ip = "192.0.2.60" } }, "_wled._tcp.local")
+  end
+  local ptr = { service, 12, instance }
+  local mac = "mac=02a1b2c3d401"
+
+  local intoNext = answerOf({ { instance, 16, "\3a=1\20" .. mac }, { "\1h\5local\0", 1, "\192\0\2\61" } })
+  local recs = Mdns.records(intoNext)
+  T.eq("a TXT entry running into the next record: the entries before it kept", recs[1].txt.a, "1")
+  T.eq("and it is dropped", recs[1].txt.mac, nil)
+  T.eq("and the next record still read", recs[2] and recs[2].address, "192.0.2.61")
+  local oneOver = answerOf({ { instance, 16, "\16" .. mac:sub(1, -2) }, { "\1h\5local\0", 1, "\192\0\2\61" } })
+  T.eq("an entry one byte longer than its record: dropped", Mdns.records(oneOver)[1].txt.mac, nil)
+
+  local pastEnd = answerOf({ ptr, { instance, 16, "\40" .. mac } })
+  T.eq("a TXT entry running past the message: dropped", Mdns.records(pastEnd)[2].txt.mac, nil)
+  T.eq("and the controller found without a MAC", services(pastEnd)[1].mac, nil)
+
+  -- The A record's name is one 10-byte label: a 0-byte SRV would read its port from that
+  -- label and its target from the "\4host\5local\0" inside it.
+  local hostA = { "\10abcde\4host\5local\0", 1, "\192\0\2\62" }
+  local shortSrv = answerOf({ ptr, { instance, 33, "" }, hostA })
+  recs = Mdns.records(shortSrv)
+  T.eq("an SRV shorter than its fields: no target", recs[2].target, nil)
+  T.eq("and no port", recs[2].port, nil)
+  T.eq("and the controller found on port 80", services(shortSrv)[1].port, 80)
+
+  local ptrPast = answerOf({ { service, 12, "\1x" }, { service, 16, "" } })
+  T.eq("a PTR whose target runs into the next record: nothing", #services(ptrPast), 0)
+
+  local srvPast = answerOf({ ptr, { instance, 33, "\0\0\0\0\0\80\1h" }, { "\5local\0", 16, "" } })
+  T.eq("an SRV whose target runs into the next record: no target", Mdns.records(srvPast)[2].target, nil)
+
+  -- Byte 23, from 0, is the "local" label in the first record's name.
+  local srv = Mdns.records(answerOf({ ptr, { instance, 33, "\0\0\0\0\31\144\1h\192\23" } }))[2]
+  T.eq("an SRV target that points back into the message is read", srv.target and srv.target.key, "h.local")
+  T.eq("with its port", srv.port, 8080)
+end
+
+--------------------------------------------------------------------------------
 T.section("A search asks twice and reads two seconds of answers")
 --------------------------------------------------------------------------------
 do

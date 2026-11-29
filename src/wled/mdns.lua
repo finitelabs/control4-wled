@@ -162,6 +162,10 @@ function Reader:txt(pos, len)
   local txt, stop = {}, pos + len
   while pos < stop do
     local n = self:u8(pos)
+    -- An entry that claims to run past the record would read the next one.
+    if not n or pos + n >= stop then
+      break
+    end
     local entry = self.data:sub(pos + 1, pos + n)
     local key, value = entry:match("^([^=]+)=(.*)$")
     if key then
@@ -170,6 +174,19 @@ function Reader:txt(pos, len)
     pos = pos + n + 1
   end
   return txt
+end
+
+--- A name in a record's data, which must end inside the record; a pointer may still lead
+--- anywhere in the message.
+--- @param pos integer The position, from 1.
+--- @param stop integer The position after the record's data.
+--- @return MdnsName|nil name Nil for a name that runs past the record or is malformed.
+function Reader:nameWithin(pos, stop)
+  local name, after = self:name(pos)
+  if after and after <= stop then
+    return name
+  end
+  return nil
 end
 
 --- A resource record.
@@ -187,17 +204,18 @@ function Reader:record(pos)
     return nil
   end
   local record = { name = name, type = rtype, ttl = ttl }
+  local stop = data + len
   if rtype == TYPE_PTR then
-    record.target = self:name(data)
+    record.target = self:nameWithin(data, stop)
   elseif rtype == TYPE_SRV then
-    record.port = self:u16(data + 4)
-    record.target = self:name(data + 6)
+    record.target = self:nameWithin(data + 6, stop)
+    record.port = record.target and self:u16(data + 4)
   elseif rtype == TYPE_TXT then
     record.txt = self:txt(data, len)
   elseif rtype == TYPE_A and len == 4 then
     record.address = table.concat({ self.data:byte(data, data + 3) }, ".")
   end
-  return record, data + len
+  return record, stop
 end
 
 --- Every resource record in an answer, from all its sections. A question or a message cut

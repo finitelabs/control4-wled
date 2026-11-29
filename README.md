@@ -571,6 +571,13 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
+## Unreleased
+
+### Fixed
+
+- Fixed a malformed network reply giving Find Controllers a wrong MAC address,
+  port or host name for a WLED controller.
+
 ## v20261127 - 2026-11-27
 
 ### Added
