@@ -359,6 +359,9 @@ do
 
   local ptrPast = answerOf({ { service, 12, "\1x" }, { service, 16, "" } })
   T.eq("a PTR whose target runs into the next record: nothing", #services(ptrPast), 0)
+  recs = Mdns.records(answerOf({ { service, 12, "\1x\5local" }, { "\0", 1, "\192\0\2\1" } }))
+  T.eq("a PTR target one byte longer than its record: no target", recs[1].target, nil)
+  T.eq("and the next record still read", recs[2] and recs[2].address, "192.0.2.1")
 
   local srvPast = answerOf({ ptr, { instance, 33, "\0\0\0\0\0\80\1h" }, { "\5local\0", 16, "" } })
   T.eq("an SRV whose target runs into the next record: no target", Mdns.records(srvPast)[2].target, nil)
