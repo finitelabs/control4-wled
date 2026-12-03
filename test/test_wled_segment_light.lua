@@ -16,16 +16,18 @@ require("c4_local")
 local HERE = debug.getinfo(1, "S").source:match("^@(.*)/") or "."
 local DRIVER = HERE .. "/../drivers/wled_segment/driver.lua"
 local XML = HERE .. "/../drivers/wled_segment/driver.xml"
+do
+  local f = assert(io.open(XML, "rb"))
+  ShimSetCapabilities(require("c4_fixtures").capabilities(f:read("*a")))
+  f:close()
+end
 
---- The light capabilities the build writes into driver.xml, from the profile the driver's chunk gave
---- Light.new: the source driver.xml carries none of them.
+--- The light capabilities driver.xml declares, as C4:GetCapabilityById answers them.
 local function builtCaps()
-  local made = require("lib.light").made
-  local out = {}
-  for _, row in ipairs(require("lib.light.caps").static(made[#made].profile)) do
-    out[row.key] = row.value
-  end
-  return out
+  local f = assert(io.open(XML, "rb"))
+  local caps = require("c4_fixtures").capabilities(f:read("*a"))
+  f:close()
+  return caps
 end
 
 local PROXY, CONTROLLER = 5001, 5002
@@ -213,11 +215,7 @@ do
   T.eq("asks for its segment at start", #toldOf(CONTROLLER, "REFRESH_STATE"), 1)
   T.eq("connecting meanwhile", Properties["Driver Status"], "Connecting")
   T.eq("and not Connected", Variables["Connected"], "0")
-  T.differs(
-    "driver.xml has no Extras",
-    "BENIGN: the build writes the light's capabilities; the source driver.xml carries none"
-  )
-  T.eq("the build's driver.xml has no Extras", builtCaps().has_extras, "False")
+  T.eq("driver.xml has no Extras", builtCaps().has_extras, "False")
   T.eq(
     "and its rate bounds, under the million ms Composer reads",
     { builtCaps().brightness_rate_max, builtCaps().color_rate_max },
@@ -261,11 +259,7 @@ end
 
 do
   fresh("esp32-white-16", 0)
-  T.differs(
-    "driver.xml declares a color stop",
-    "BENIGN: the build writes the light's capabilities; the source driver.xml carries none"
-  )
-  T.eq("the build's driver.xml declares a color stop", builtCaps().supports_color_stop, "True")
+  T.eq("driver.xml declares a color stop", builtCaps().supports_color_stop, "True")
   mark()
   report()
   local caps = toldOf(PROXY, "DYNAMIC_CAPABILITIES_CHANGED")

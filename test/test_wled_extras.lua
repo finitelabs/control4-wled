@@ -16,16 +16,18 @@ DEBUG_WEBSOCKET = false
 local HERE = debug.getinfo(1, "S").source:match("^@(.*)/") or "."
 local DRIVER = HERE .. "/../drivers/wled/driver.lua"
 local XML = HERE .. "/../drivers/wled/driver.xml"
+do
+  local f = assert(io.open(XML, "rb"))
+  ShimSetCapabilities(require("c4_fixtures").capabilities(f:read("*a")))
+  f:close()
+end
 
---- The light capabilities the build writes into driver.xml, from the profile the driver's chunk gave
---- Light.new: the source driver.xml carries none of them.
+--- The light capabilities driver.xml declares, as C4:GetCapabilityById answers them.
 local function builtCaps()
-  local made = require("lib.light").made
-  local out = {}
-  for _, row in ipairs(require("lib.light.caps").static(made[#made].profile)) do
-    out[row.key] = row.value
-  end
-  return out
+  local f = assert(io.open(XML, "rb"))
+  local caps = require("c4_fixtures").capabilities(f:read("*a"))
+  f:close()
+  return caps
 end
 
 package.preload["cloud-client-byte"] = function()
@@ -760,11 +762,7 @@ do
   -- Every WLED controller has effects, so Extras are a fixed capability: a static False would make
   -- every controller start tell a dimmer's capabilities again, firing the proxy's color events.
   fresh("esp32-rgbw-pwm-16")
-  T.differs(
-    "driver.xml seeds it",
-    "BENIGN: the build writes the light's capabilities; the source driver.xml carries none"
-  )
-  T.eq("the build writes it into driver.xml", builtCaps().has_extras, "True")
+  T.eq("driver.xml declares it", builtCaps().has_extras, "True")
   W.run(500)
   local caps = toldOf("DYNAMIC_CAPABILITIES_CHANGED")
   T.eq("the light says it has Extras", caps[#caps] and caps[#caps].params.has_extras, true)

@@ -15,16 +15,18 @@ DEBUG_WEBSOCKET = false
 local HERE = debug.getinfo(1, "S").source:match("^@(.*)/") or "."
 local DRIVER = HERE .. "/../drivers/wled/driver.lua"
 local XML = HERE .. "/../drivers/wled/driver.xml"
+do
+  local f = assert(io.open(XML, "rb"))
+  ShimSetCapabilities(require("c4_fixtures").capabilities(f:read("*a")))
+  f:close()
+end
 
---- The light capabilities the build writes into driver.xml, from the profile the driver's chunk gave
---- Light.new: the source driver.xml carries none of them.
+--- The light capabilities driver.xml declares, as C4:GetCapabilityById answers them.
 local function builtCaps()
-  local made = require("lib.light").made
-  local out = {}
-  for _, row in ipairs(require("lib.light.caps").static(made[#made].profile)) do
-    out[row.key] = row.value
-  end
-  return out
+  local f = assert(io.open(XML, "rb"))
+  local caps = require("c4_fixtures").capabilities(f:read("*a"))
+  f:close()
+  return caps
 end
 local PROXY = 5001
 local PROXY_DEVICE = 9001
@@ -259,11 +261,7 @@ T.section("a light with no color declares a color stop, so the proxy passes its 
 --------------------------------------------------------------------------------
 do
   fresh("esp32-white-16")
-  T.differs(
-    "driver.xml declares it before the controller reports",
-    "BENIGN: the build writes the light's capabilities; the source driver.xml carries none"
-  )
-  T.eq("the build's driver.xml declares it before the controller reports", builtCaps().supports_color_stop, "True")
+  T.eq("driver.xml declares it before the controller reports", builtCaps().supports_color_stop, "True")
   T.eq(
     "and its rate bounds, under the million ms Composer reads",
     { builtCaps().brightness_rate_max, builtCaps().color_rate_max },
