@@ -19,11 +19,7 @@ DEBUG_WEBSOCKET = false
 local HERE = debug.getinfo(1, "S").source:match("^@(.*)/") or "."
 local DRIVER = HERE .. "/../drivers/wled/driver.lua"
 local XML = HERE .. "/../drivers/wled/driver.xml"
-do
-  local f = assert(io.open(XML, "rb"))
-  ShimSetCapabilities(require("c4_fixtures").capabilities(f:read("*a")))
-  f:close()
-end
+W.capabilities(XML)
 local PROXY = 5001
 
 package.loaded["lib.http"] = W.http

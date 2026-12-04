@@ -16,18 +16,11 @@ DEBUG_WEBSOCKET = false
 local HERE = debug.getinfo(1, "S").source:match("^@(.*)/") or "."
 local DRIVER = HERE .. "/../drivers/wled/driver.lua"
 local XML = HERE .. "/../drivers/wled/driver.xml"
-do
-  local f = assert(io.open(XML, "rb"))
-  ShimSetCapabilities(require("c4_fixtures").capabilities(f:read("*a")))
-  f:close()
-end
+W.capabilities(XML)
 
 --- The light capabilities driver.xml declares, as C4:GetCapabilityById answers them.
 local function builtCaps()
-  local f = assert(io.open(XML, "rb"))
-  local caps = require("c4_fixtures").capabilities(f:read("*a"))
-  f:close()
-  return caps
+  return ShimCapabilities()
 end
 
 package.preload["cloud-client-byte"] = function()

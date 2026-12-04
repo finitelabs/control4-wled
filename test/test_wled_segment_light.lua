@@ -16,18 +16,11 @@ require("c4_local")
 local HERE = debug.getinfo(1, "S").source:match("^@(.*)/") or "."
 local DRIVER = HERE .. "/../drivers/wled_segment/driver.lua"
 local XML = HERE .. "/../drivers/wled_segment/driver.xml"
-do
-  local f = assert(io.open(XML, "rb"))
-  ShimSetCapabilities(require("c4_fixtures").capabilities(f:read("*a")))
-  f:close()
-end
+W.capabilities(XML)
 
 --- The light capabilities driver.xml declares, as C4:GetCapabilityById answers them.
 local function builtCaps()
-  local f = assert(io.open(XML, "rb"))
-  local caps = require("c4_fixtures").capabilities(f:read("*a"))
-  f:close()
-  return caps
+  return ShimCapabilities()
 end
 
 local PROXY, CONTROLLER = 5001, 5002

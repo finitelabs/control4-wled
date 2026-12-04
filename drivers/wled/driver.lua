@@ -198,7 +198,7 @@ local wledLight = LightAdapter:new({
 })
 
 local light = Light.new(wledLight, {
-  api = Light.API,
+  api = 2,
   proxy = PROXY_BINDING,
   links = { top = 300, toggle = 301, bottom = 302 },
   color = true,

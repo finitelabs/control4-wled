@@ -105,6 +105,17 @@ end
 
 --- Every profile the fixtures hold.
 --- @return string[]
+--- Have C4:GetCapabilityById answer a driver.xml's capabilities, as Director answers the driver's own.
+--- @param xmlPath string
+--- @return table<string, string> caps
+function M.capabilities(xmlPath)
+  local f = assert(io.open(xmlPath, "rb"))
+  local caps = require("c4_fixtures").capabilities(f:read("*a"))
+  f:close()
+  ShimSetCapabilities(caps)
+  return caps
+end
+
 function M.profiles()
   local list = {}
   local p = io.popen('ls "' .. M.FIXTURES .. '"')
