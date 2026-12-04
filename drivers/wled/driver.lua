@@ -197,23 +197,12 @@ local wledLight = LightAdapter:new({
   end,
 })
 
---- The light's proxy surface; the build writes driver.xml's light capabilities from it.
 local light = Light.new(wledLight, {
-  api = Light.API,
+  api = 2,
   proxy = PROXY_BINDING,
   links = { top = 300, toggle = 301, bottom = 302 },
-  dims = true,
   color = true,
   cct = true,
-  fades = true,
-  defaultOn = true,
-  scenes = true,
-  onModes = true,
-  flash = true,
-  extras = true,
-  loadGroups = true,
-  -- Legs carry a fade past one command's 65.5 s; Composer reads a bound under a million ms.
-  maxMs = 999999,
 })
 
 --- The controller is gone or set aside: the light ends its run, and the adapter its memos.

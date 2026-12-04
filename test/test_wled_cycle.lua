@@ -16,6 +16,7 @@ DEBUG_WEBSOCKET = false
 local HERE = debug.getinfo(1, "S").source:match("^@(.*)/") or "."
 local DRIVER = HERE .. "/../drivers/wled/driver.lua"
 local XML = HERE .. "/../drivers/wled/driver.xml"
+W.capabilities(XML)
 
 package.preload["cloud-client-byte"] = function()
   return {}

@@ -16,6 +16,7 @@ DEBUG_WEBSOCKET = false
 local HERE = debug.getinfo(1, "S").source:match("^@(.*)/") or "."
 local DRIVER = HERE .. "/../drivers/wled/driver.lua"
 local XML = HERE .. "/../drivers/wled/driver.xml"
+W.capabilities(XML)
 local PROXY = 5001
 
 -- The DriverCentral client is not part of the shim; neither build needs it under test.
