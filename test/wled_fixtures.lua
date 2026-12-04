@@ -103,8 +103,6 @@ function M.fixture(profile, name)
   return JSON:decode(text)
 end
 
---- Every profile the fixtures hold.
---- @return string[]
 --- Have C4:GetCapabilityById answer a driver.xml's capabilities, as Director answers the driver's own.
 --- @param xmlPath string
 --- @return table<string, string> caps
@@ -116,6 +114,8 @@ function M.capabilities(xmlPath)
   return caps
 end
 
+--- Every profile the fixtures hold.
+--- @return string[]
 function M.profiles()
   local list = {}
   local p = io.popen('ls "' .. M.FIXTURES .. '"')
