@@ -25,6 +25,15 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Fixed a malformed network reply giving Find Controllers a wrong MAC address,
   port or host name for a WLED controller.
 
+<!-- #ifdef OSS -->
+
+- Fixed the Prerelease Update Channel installing an older release when a newer
+  beta was out.
+- Fixed Update Drivers going back to an older release after Update Channel was
+  set to Production.
+
+<!-- #endif -->
+
 ## v20261127 - 2026-11-27
 
 ### Added
