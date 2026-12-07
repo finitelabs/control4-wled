@@ -894,6 +894,19 @@ local function fakeFor(binding, port)
 end
 
 local netConnect, netDisconnect, sendToNetwork = C4.NetConnect, C4.NetDisconnect, C4.SendToNetwork
+local createNetworkConnection = C4.CreateNetworkConnection
+
+function C4:CreateNetworkConnection(binding, host, ...)
+  if host == "" then
+    -- An empty host frees the binding: Director drops its connection and tells the driver nothing.
+    for _, fake in pairs(byAddress) do
+      if fake.binding == binding then
+        fake.binding, fake.connected, fake.upgraded = nil, false, false
+      end
+    end
+  end
+  return createNetworkConnection(self, binding, host, ...)
+end
 
 function C4:NetConnect(binding, port, ...)
   local fake = fakeFor(binding, port)
