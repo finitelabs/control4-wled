@@ -1353,10 +1353,14 @@ function OnDriverInit()
   --#else
   C4:AllowExecute(true)
   --#endif
-  -- Clear stale WebSocket binding addresses from earlier runs, whose delayed release KillAllTimers
-  -- ends. Address only: a NetDisconnect would drive an orphaned socket into a reconnect.
+  -- Free stale WebSocket binding addresses from earlier runs, whose delayed release KillAllTimers
+  -- ends. An empty host frees one: Director refills an address cleared any other way, and unlike a
+  -- NetDisconnect it drives no orphaned socket into a reconnect.
   for i = 6100, 6199 do
-    pcall(C4.SetBindingAddress, C4, i, "")
+    local address = C4:GetBindingAddress(i)
+    if address ~= nil and address ~= "" then
+      pcall(C4.CreateNetworkConnection, C4, i, "")
+    end
   end
   gInitialized = false
   log:setLogName(C4:GetDeviceData(C4:GetDeviceID(), "name"))

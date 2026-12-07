@@ -621,19 +621,14 @@ do
 end
 
 --------------------------------------------------------------------------------
-T.section("A start clears the WebSocket binding addresses an earlier run left")
+T.section("A start frees the WebSocket binding addresses an earlier run left")
 --------------------------------------------------------------------------------
 do
-  local cleared = 0
-  local original = C4.SetBindingAddress
-  function C4:SetBindingAddress(id, address)
-    if id >= 6100 and id <= 6199 and address == "" then
-      cleared = cleared + 1
-    end
-  end
+  C4:CreateNetworkConnection(6100, "192.0.2.10")
+  C4:CreateNetworkConnection(6199, "192.0.2.11")
   OnDriverInit()
-  C4.SetBindingAddress = original
-  T.eq("all 100 network bindings cleared", cleared, 100)
+  T.eq("the first network binding freed", C4:GetBindingAddress(6100), "")
+  T.eq("through to the last", C4:GetBindingAddress(6199), "")
 end
 
 --------------------------------------------------------------------------------
