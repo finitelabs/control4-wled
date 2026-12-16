@@ -1417,7 +1417,7 @@ function OnDriverLateInit()
   showFound({})
   search()
   --#ifdef DRIVERCENTRAL
-  drivercentral:startGate(licenseChanged)
+  drivercentral:startGate(diagnostics:wrap(licenseChanged, "LicenseGate"))
   --#endif
 end
 
