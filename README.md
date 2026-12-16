@@ -581,6 +581,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   color rate differed from its default brightness rate.
 - Fixed keypad buttons linked to a WLED light keeping their old LED colors after
   the colors were changed in Composer.
+- Fixed a WLED light showing a color temperature a few Kelvin off after the
+  light was changed outside Control4 or set to a nearby color temperature.
 - Fixed the Prerelease Update Channel installing an older release when a newer
   beta was out.
 - Fixed Update Drivers going back to an older release after Update Channel was
