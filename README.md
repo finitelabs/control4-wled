@@ -575,6 +575,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 ### Fixed
 
+- Fixed a WLED light changing to its Dim-To-Warm color when it is dimmed, after
+  its color was set outside Control4 or the driver restarted.
 - Fixed a malformed network reply giving Find Controllers a wrong MAC address,
   port or host name for a WLED controller.
 - Fixed brightness changes on a WLED light losing their fade when its default
