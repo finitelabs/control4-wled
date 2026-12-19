@@ -592,6 +592,44 @@ do
 end
 
 --------------------------------------------------------------------------------
+T.section("a color right after a fade up from off doesn't turn the controller off first")
+--------------------------------------------------------------------------------
+for _, gap in ipairs({ 0, 10 }) do
+  fresh("esp32-rgbw-pwm-16")
+  proxy("SET_LEVEL", { LEVEL = "0" })
+  W.run(3000)
+  mark()
+  proxy("SET_BRIGHTNESS_TARGET", { LIGHT_BRIGHTNESS_TARGET = "100", RATE = "5000" })
+  W.run(gap)
+  proxy(
+    "SET_COLOR_TARGET",
+    { LIGHT_COLOR_TARGET_X = "0.64", LIGHT_COLOR_TARGET_Y = "0.33", LIGHT_COLOR_TARGET_MODE = "0", RATE = "5000" }
+  )
+  W.run(12000)
+  local wire = {}
+  for _, c in ipairs(sent()) do
+    wire[#wire + 1] = { c.on, c.bri, c.tt }
+  end
+  T.eq(gap .. " ms apart: the hold keeps it on at 1", wire, { { true, 255, 50 }, { true, 1, 0 }, { true, 255, 50 } })
+end
+
+--------------------------------------------------------------------------------
+T.section("a slow fade up from off stopped right after it starts leaves the light on")
+--------------------------------------------------------------------------------
+do
+  fresh("esp32-rgbw-pwm-16")
+  proxy("SET_LEVEL", { LEVEL = "0" })
+  W.run(3000)
+  proxy("SET_BRIGHTNESS_TARGET", { LIGHT_BRIGHTNESS_TARGET = "100", RATE = "60000" })
+  W.run(200)
+  proxy("SET_BRIGHTNESS_STOP")
+  W.run(5000)
+  T.eq("the controller is on at its first step", { fake.si.state.on, fake.si.state.bri }, { true, 1 })
+  local told = toldOf("LIGHT_BRIGHTNESS_CHANGED", "LIGHT_BRIGHTNESS_CURRENT")
+  T.eq("and the proxy shows it on", told[#told], 1)
+end
+
+--------------------------------------------------------------------------------
 T.section("after another client's color, a color mid level fade still holds the level first")
 --------------------------------------------------------------------------------
 do

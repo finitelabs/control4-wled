@@ -32,6 +32,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   the colors were changed in Composer.
 - Fixed a WLED light showing a color temperature a few Kelvin off after the
   light was changed outside Control4 or set to a nearby color temperature.
+- Fixed a WLED light turning off when its fade from off was stopped, or its
+  color was set, right after the fade began.
 
 <!-- #ifdef OSS -->
 
