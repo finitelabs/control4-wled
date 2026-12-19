@@ -587,6 +587,11 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   light was changed outside Control4 or set to a nearby color temperature.
 - Fixed a WLED light turning off when its fade from off was stopped, or its
   color was set, right after the fade began.
+- Fixed a WLED light jumping to the end of its fade when a button is held during
+  it. The light now dims on from where it is and stops where the button is
+  released.
+- Fixed a WLED light turning off again on a Toggle press that should turn it on,
+  when it is in a load group that keeps its loads in sync.
 - Fixed the Prerelease Update Channel installing an older release when a newer
   beta was out.
 - Fixed Update Drivers going back to an older release after Update Channel was
