@@ -407,6 +407,10 @@ function Adapter:runningAt(now)
   local at = { toLevel = f.toLevel, toColor = f.toColor }
   if f.bri then
     at.bri, at.briTo = f.bri[1] + (f.bri[2] - f.bri[1]) * p, f.bri[2]
+    -- A light fading up from off is lit from the start: held under the first step it would go as an off.
+    if at.briTo > 0 then
+      at.bri = math.max(1, at.bri)
+    end
   end
   if f.col then
     at.col, at.colFrom, at.colTo = {}, f.col[1], f.col[2]
