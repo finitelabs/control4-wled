@@ -39,6 +39,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   released.
 - Fixed a WLED light turning off again on a Toggle press that should turn it on,
   when it is in a load group that keeps its loads in sync.
+- Fixed a WLED controller with ten or more segments listing Segment 10 and up
+  before Segment 2 in its connections.
 
 <!-- #ifdef OSS -->
 

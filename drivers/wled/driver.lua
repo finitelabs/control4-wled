@@ -870,12 +870,7 @@ local function updateSegments()
     matched[key] = seg
   end
   local wired = GetDeviceBindings(tointeger(C4:GetDeviceID()))
-  local keys = {}
-  for key in pairs(gSegmentRecords) do
-    keys[#keys + 1] = key
-  end
-  table.sort(keys)
-  for _, key in ipairs(keys) do
+  for _, key in ipairs(Segment.sortedKeys(gSegmentRecords)) do
     local seg = matched[key]
     if seg then
       gSegmentRecords[key] = { id = seg.id, start = seg.start, stop = seg.stop, name = seg.name }

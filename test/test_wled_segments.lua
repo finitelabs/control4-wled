@@ -403,6 +403,39 @@ for _, how in ipairs({ "update", "restart" }) do
 end
 
 --------------------------------------------------------------------------------
+T.section("A new controller's segment connections are made in segment order, ten or more too")
+--------------------------------------------------------------------------------
+do
+  fresh("esp32-rgbw-pwm-16", function(fake)
+    local segs = {}
+    for id = 0, 10 do
+      segs[#segs + 1] =
+        { id = id, start = id * 10, stop = id * 10 + 10, on = true, bri = 255, lc = 1, col = { { 255, 0, 0 } } }
+    end
+    fake.si.state.seg = segs
+  end)
+  W.run(500)
+  local ids = {}
+  for id in pairs(ShimDynamicBindings()) do
+    ids[#ids + 1] = id
+  end
+  table.sort(ids)
+  local names = {}
+  for _, id in ipairs(ids) do
+    local name = ShimDynamicBindings()[id].name
+    if name:match("^Segment ") then
+      names[#names + 1] = name
+    end
+  end
+  T.eq(
+    "Composer lists them as WLED numbers them",
+    table.concat(names, ", "),
+    "Segment 0, Segment 1, Segment 2, Segment 3, Segment 4, Segment 5, Segment 6, Segment 7, Segment 8, Segment 9, "
+      .. "Segment 10"
+  )
+end
+
+--------------------------------------------------------------------------------
 T.section("Connections follow the segments")
 --------------------------------------------------------------------------------
 do
