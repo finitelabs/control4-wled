@@ -29,7 +29,7 @@ local FIELDS = { "id", "start", "stop", "n", "on", "bri", "col", "fx", "cct", "l
 --- Record keys in a fixed order, by the number in them: seg2 before seg10.
 --- @param records table<string, WledSegmentRecord>
 --- @return string[]
-local function sortedKeys(records)
+function Segment.sortedKeys(records)
   local keys = {}
   for key in pairs(records) do
     keys[#keys + 1] = key
@@ -56,7 +56,7 @@ end
 function Segment.match(records, segments)
   local matched, taken = {}, {}
   local live, dead = {}, {}
-  for _, key in ipairs(sortedKeys(records)) do
+  for _, key in ipairs(Segment.sortedKeys(records)) do
     local list = records[key].live == false and dead or live
     list[#list + 1] = key
   end
