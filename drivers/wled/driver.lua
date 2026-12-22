@@ -597,7 +597,8 @@ local function registerButtonLink(bindingId, action, led)
     log:trace("RFP[%s](%s)", idBinding, strCommand)
     if strCommand == "REQUEST_BUTTON_COLORS" then
       if led then
-        SendToProxy(idBinding, "MATCH_LED_STATE", { STATE = led() }, "NOTIFY", true)
+        -- A COMMAND: Control4's keypads ignore this message as a NOTIFY.
+        SendToProxy(idBinding, "MATCH_LED_STATE", { STATE = led() }, "COMMAND", true)
       end
       return
     end
@@ -646,7 +647,7 @@ local function updateLinkLeds()
     local on = tonumber(key) == showing
     if gLinkLeds[key] ~= on then
       gLinkLeds[key] = on
-      SendToProxy(binding.bindingId, "MATCH_LED_STATE", { STATE = on }, "NOTIFY", true)
+      SendToProxy(binding.bindingId, "MATCH_LED_STATE", { STATE = on }, "COMMAND", true)
     end
   end
 end
