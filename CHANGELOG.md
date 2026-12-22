@@ -39,8 +39,12 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   released.
 - Fixed a WLED light turning off again on a Toggle press that should turn it on,
   when it is in a load group that keeps its loads in sync.
+- Fixed keypad buttons linked to a WLED light not lighting their LEDs as the
+  light turns on and off.
 - Fixed a WLED controller with ten or more segments listing Segment 10 and up
   before Segment 2 in its connections.
+- Fixed keypad buttons linked to a WLED preset's Button Link not lighting their
+  LEDs while the preset shows.
 
 <!-- #ifdef OSS -->
 

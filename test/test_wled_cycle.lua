@@ -75,8 +75,8 @@ function C4:FireEventByID() end
 --- Keypad LED states told, in order, as { binding, state }.
 local leds = {}
 
-function C4:SendToProxy(binding, command, params)
-  if command == "MATCH_LED_STATE" then
+function C4:SendToProxy(binding, command, params, callType)
+  if command == "MATCH_LED_STATE" and callType == "COMMAND" then -- a keypad ignores it as a NOTIFY
     leds[#leds + 1] = { binding = binding, state = params.STATE }
   end
 end
