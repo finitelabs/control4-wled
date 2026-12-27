@@ -571,7 +571,7 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
-## Unreleased
+## v20261226 - 2026-12-26
 
 ### Fixed
 
@@ -598,6 +598,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   before Segment 2 in its connections.
 - Fixed keypad buttons linked to a WLED preset's Button Link not lighting their
   LEDs while the preset shows.
+- Fixed a WLED driver update leaving its old network connections behind on the
+  Control4 controller.
 - Fixed the Prerelease Update Channel installing an older release when a newer
   beta was out.
 - Fixed Update Drivers going back to an older release after Update Channel was
